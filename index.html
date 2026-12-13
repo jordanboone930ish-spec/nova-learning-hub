@@ -87,17 +87,88 @@ footer{text-align:center;color:#8195b2;padding:35px}
 </section>
 
 <section id="watch">
- <h2>▶️ Nova Video Center</h2>
- <div class="panel">
-  <p class="muted">Paste a YouTube video link or video ID to play it here. Videos must allow embedding.</p>
-  <input id="videoInput" style="width:100%" placeholder="Paste YouTube URL or video ID">
-  <button class="btn" onclick="loadVideo()">Play video</button>
-  <div id="videoStatus" class="muted"></div>
-  <div style="margin-top:15px">
-   <iframe id="youtube" title="YouTube video player" allowfullscreen allow="accelerometer; autoplay; encrypted-media; picture-in-picture"></iframe>
+  <h2>▶️ Nova YouTube Center</h2>
+
+  <div class="panel">
+    <h3>Find something to watch</h3>
+    <p class="muted">Search YouTube videos without leaving Nova Hub.</p>
+
+    <form id="ytSearch" style="display:flex;gap:8px;flex-wrap:wrap">
+      <input
+        id="ytQuery"
+        placeholder="Search anything..."
+        style="flex:1;min-width:180px"
+        required
+      >
+      <button class="btn" type="submit">🔎 Search</button>
+    </form>
+
+    <div id="ytResults" style="margin-top:20px">
+      <p class="muted">Search for a video to get started.</p>
+    </div>
+
+    <div id="ytPlayer" class="hidden" style="margin-top:20px">
+      <h3 id="ytTitle">Now Playing</h3>
+      <iframe
+        id="ytFrame"
+        title="YouTube player"
+        allowfullscreen
+        allow="autoplay; encrypted-media; picture-in-picture"
+      ></iframe>
+      <button class="btn" onclick="backToResults()">← Back to results</button>
+    </div>
   </div>
- </div>
 </section>
+
+<script>
+let lastQuery = "";
+
+document.getElementById("ytSearch").addEventListener("submit",function(e){
+  e.preventDefault();
+
+  const q=document.getElementById("ytQuery").value.trim();
+  if(!q)return;
+
+  lastQuery=q;
+
+  const results=document.getElementById("ytResults");
+  const player=document.getElementById("ytPlayer");
+
+  player.classList.add("hidden");
+  results.classList.remove("hidden");
+
+  results.innerHTML=`
+    <h3>Search results for: ${escapeText(q)}</h3>
+    <iframe
+      title="YouTube search results"
+      src="https://www.youtube.com/embed?listType=search&list=${encodeURIComponent(q)}"
+      style="width:100%;height:400px"
+      allowfullscreen>
+    </iframe>
+    <p class="muted">
+      If YouTube does not display search results in this area,
+      use the embedded search alternative below.
+    </p>
+    <a class="btn"
+       href="https://www.youtube.com/results?search_query=${encodeURIComponent(q)}"
+       target="_blank" rel="noopener">
+       Open YouTube search
+    </a>
+  `;
+});
+
+function escapeText(s){
+  return s.replace(/[&<>"']/g,c=>({
+    "&":"&amp;","<":"&lt;",">":"&gt;",
+    '"':"&quot;","'":"&#39;"
+  }[c]));
+}
+
+function backToResults(){
+  document.getElementById("ytPlayer").classList.add("hidden");
+  document.getElementById("ytResults").classList.remove("hidden");
+}
+</script>
 
 <section id="movies">
  <h2>🎬 Nova Movie Center</h2>
