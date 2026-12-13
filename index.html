@@ -713,8 +713,18 @@ document.getElementById("novaSearch").addEventListener("keydown", e => {
   novaNewTab();
 })();
 </script>
-function go(id){
- document.getElementById(id).scrollIntoView({behavior:'smooth'});
+function go(id) {
+  const section = document.getElementById(id);
+
+  if (!section) {
+    console.error("Nova section not found:", id);
+    return;
+  }
+
+  section.scrollIntoView({
+    behavior: "smooth",
+    block: "start"
+  });
 }
 function loadVideo(){
  let v=document.getElementById('videoInput').value.trim();
