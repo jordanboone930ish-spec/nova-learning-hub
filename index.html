@@ -1,202 +1,301 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Nova Learning Hub</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Nova Hub</title>
 <style>
 *{box-sizing:border-box}
-body{
- margin:0;background:#0b1220;color:#f5f7ff;
- font-family:Arial,sans-serif
-}
-header{
- padding:22px 7%;display:flex;justify-content:space-between;
- align-items:center;background:#111d32;border-bottom:1px solid #263653
-}
-.logo{font-size:23px;font-weight:bold;color:#66d9ff}
-nav a{color:#cbd7e9;text-decoration:none;margin-left:18px;font-size:14px}
-.hero{padding:65px 8%;background:linear-gradient(120deg,#152e50,#183c55,#172442)}
-.hero h1{font-size:42px;margin:0 0 12px}
-.hero p{color:#c5d5e9;max-width:550px;line-height:1.6}
-.search{padding:14px;width:100%;max-width:480px;border:0;border-radius:10px;margin-top:15px;font-size:16px}
-main{padding:30px 7%}
-h2{margin-top:35px}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:18px}
-.card{
- background:#17243a;border:1px solid #2b3d59;
- padding:24px;border-radius:15px;transition:.2s
-}
-.card:hover{transform:translateY(-4px);border-color:#66d9ff}
-.card .emoji{font-size:34px}
-.card h3{margin:14px 0 8px}
-.card p{color:#aebed2;font-size:14px;line-height:1.5}
-.card a,.play{
- display:inline-block;background:#2477a8;color:white;
- text-decoration:none;padding:11px 16px;border-radius:8px;
- border:0;cursor:pointer;margin-top:10px;font-size:14px
-}
-.gamebox{background:#17243a;padding:25px;border-radius:15px}
-#question{font-size:19px}
-#answers button{display:block;width:100%;margin:8px 0;padding:12px;background:#253b59;color:white;border:0;border-radius:8px;cursor:pointer}
-#result{color:#66d9ff;margin-top:12px}
-footer{text-align:center;padding:30px;color:#8da2bd;font-size:13px}
-.hidden{display:none}
+body{margin:0;background:#0a1020;color:#f5f7ff;font-family:Arial,sans-serif}
+header{background:#111d33;padding:18px 6%;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:5;border-bottom:1px solid #293955}
+.logo{font-size:24px;font-weight:bold;color:#67d9ff}
+nav{display:flex;gap:8px;flex-wrap:wrap}
+button,a{cursor:pointer}
+nav button,.btn{border:0;background:#233552;color:white;padding:10px 14px;border-radius:8px;text-decoration:none}
+nav button:hover,.btn:hover{background:#2879a9}
+.hero{padding:45px 7%;background:linear-gradient(120deg,#17385c,#182b4a,#352957)}
+.hero h1{font-size:40px;margin:0 0 12px}
+.hero p{color:#d0def0;line-height:1.6}
+.search{width:100%;max-width:520px;padding:15px;border:0;border-radius:9px;font-size:16px;margin-top:12px}
+main{padding:25px 7%}
+section{margin:35px 0;scroll-margin-top:90px}
+h2{font-size:24px}
+.muted{color:#aabbd1;line-height:1.6}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:16px}
+.card{background:#17243b;border:1px solid #2a3b58;border-radius:14px;padding:20px}
+.card h3{margin:12px 0 7px}
+.card p{font-size:14px;color:#afc0d5;line-height:1.5}
+.emoji{font-size:35px}
+.panel{background:#121e33;border:1px solid #293b59;border-radius:15px;padding:20px}
+input,select{background:#f4f7fb;color:#152238;border:0;padding:12px;border-radius:8px}
+input{max-width:100%}
+.btn{display:inline-block;margin:5px 3px}
+iframe{width:100%;aspect-ratio:16/9;border:0;border-radius:12px;background:#080d17}
+.gamegrid{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;max-width:440px}
+.tile{height:75px;border:0;border-radius:10px;background:#284568;color:white;font-size:26px}
+.tile:disabled{background:#23664e}
+.hidden{display:none!important}
+footer{text-align:center;color:#8195b2;padding:35px}
+@media(max-width:600px){header{align-items:flex-start;gap:12px;flex-direction:column}.hero h1{font-size:32px}.gamegrid{gap:6px}.tile{height:65px}}
 </style>
 </head>
 <body>
 
 <header>
- <div class="logo">🎓 NOVA HUB</div>
+ <div class="logo">🌌 NOVA HUB</div>
  <nav>
-  <a href="#resources">Resources</a>
-  <a href="#games">Games</a>
-  <a href="#about">About</a>
+  <button onclick="go('home')">Home</button>
+  <button onclick="go('watch')">Watch</button>
+  <button onclick="go('movies')">Movies</button>
+  <button onclick="go('games')">Games</button>
+  <button onclick="go('discover')">Discover</button>
  </nav>
 </header>
 
-<section class="hero">
- <h1>Learn. Explore. Play.</h1>
- <p>
- Welcome to Nova Learning Hub!
- Discover educational videos, entertainment,
- interactive games, and fun learning activities
- all in one place.
- </p>
- <input class="search" id="search" placeholder="Search resources and games..." oninput="filterCards()">
-</section>
+<div class="hero" id="home">
+ <h1>Welcome to Nova Hub.</h1>
+ <p>Your place to watch, play, explore, and discover.
+ Everything you enjoy in one digital destination.</p>
+ <input class="search" id="search" placeholder="Search Nova Hub..." oninput="searchCards()">
+ <p>🎮 Games · 🎬 Entertainment · ▶ Videos · 🧠 Challenges</p>
+</div>
 
 <main>
- <h2 id="resources">📚 Digital Resources</h2>
- <div class="grid" id="resourceGrid">
 
-  <div class="card" data-name="youtube educational videos">
-   <div class="emoji">▶️</div>
-   <h3>YouTube</h3>
-   <p>Explore educational videos, tutorials, science, history, and more.</p>
-   <a href="https://www.youtube.com/" target="_blank" rel="noopener">Explore Videos ↗</a>
-  </div>
-
-  <div class="card" data-name="tubi movies entertainment">
-   <div class="emoji">🎬</div>
-   <h3>Tubi</h3>
-   <p>Explore free movies and television entertainment.</p>
-   <a href="https://tubitv.com/" target="_blank" rel="noopener">Visit Tubi ↗</a>
-  </div>
-
-  <div class="card" data-name="puzzles brain games">
-   <div class="emoji">🧠</div>
-   <h3>Brain Challenges</h3>
-   <p>Practice problem-solving and test your knowledge.</p>
-   <a href="#games">Play Now ↓</a>
-  </div>
-
-  <div class="card" data-name="math learning">
-   <div class="emoji">🔢</div>
-   <h3>Math Learning</h3>
-   <p>Practice mathematics and improve your skills.</p>
-   <a href="https://www.khanacademy.org/" target="_blank" rel="noopener">Start Learning ↗</a>
-  </div>
-
- </div>
-
- <h2 id="games">🎮 Interactive Games</h2>
- <div class="gamebox">
-  <h3>Nova Trivia Challenge</h3>
-  <p>Answer questions and see how many you can get right!</p>
-  <p id="question">Press Start to begin.</p>
-  <div id="answers"></div>
-  <p id="result"></p>
-  <button class="play" onclick="startGame()">Start Game</button>
- </div>
-
- <h2>🕹️ More Learning Games</h2>
+<section id="featured">
+ <h2>✨ Explore Nova</h2>
  <div class="grid">
-  <div class="card" data-name="word games vocabulary">
-   <div class="emoji">🔤</div>
-   <h3>Word Games</h3>
-   <p>Build vocabulary and improve spelling.</p>
-   <a href="https://www.wordgames.com/" target="_blank" rel="noopener">Explore Games ↗</a>
+  <div class="card">
+   <div class="emoji">▶️</div>
+   <h3>YouTube Player</h3>
+   <p>Play supported YouTube videos inside Nova Hub.</p>
+   <button class="btn" onclick="go('watch')">Watch videos</button>
   </div>
-  <div class="card" data-name="geography maps">
-   <div class="emoji">🌎</div>
-   <h3>Geography Games</h3>
-   <p>Discover countries, capitals, and geography.</p>
-   <a href="https://www.geoguessr.com/" target="_blank" rel="noopener">Explore ↗</a>
+  <div class="card">
+   <div class="emoji">🎬</div>
+   <h3>Movie Center</h3>
+   <p>Explore the Tubi movie library.</p>
+   <button class="btn" onclick="go('movies')">Explore movies</button>
   </div>
-  <div class="card" data-name="coding programming">
-   <div class="emoji">💻</div>
-   <h3>Coding Games</h3>
-   <p>Learn programming through interactive activities.</p>
-   <a href="https://code.org/" target="_blank" rel="noopener">Start Coding ↗</a>
+  <div class="card">
+   <div class="emoji">🎮</div>
+   <h3>Game Center</h3>
+   <p>Play games built right into Nova.</p>
+   <button class="btn" onclick="go('games')">Play games</button>
   </div>
  </div>
+</section>
 
- <section id="about">
-  <h2>About Nova Hub</h2>
-  <p style="color:#aebed2;line-height:1.7">
-   Nova Learning Hub is a free digital platform for
-   educational exploration, creativity, entertainment,
-   and interactive learning.
-  </p>
- </section>
+<section id="watch">
+ <h2>▶️ Nova Video Center</h2>
+ <div class="panel">
+  <p class="muted">Paste a YouTube video link or video ID to play it here. Videos must allow embedding.</p>
+  <input id="videoInput" style="width:100%" placeholder="Paste YouTube URL or video ID">
+  <button class="btn" onclick="loadVideo()">Play video</button>
+  <div id="videoStatus" class="muted"></div>
+  <div style="margin-top:15px">
+   <iframe id="youtube" title="YouTube video player" allowfullscreen allow="accelerometer; autoplay; encrypted-media; picture-in-picture"></iframe>
+  </div>
+ </div>
+</section>
+
+<section id="movies">
+ <h2>🎬 Nova Movie Center</h2>
+ <div class="panel">
+  <div class="emoji">🍿</div>
+  <h3>Discover Tubi</h3>
+  <p class="muted">Explore free movies and television from Tubi. Tubi controls its own playback and may not allow its website to appear inside another site's frame.</p>
+  <a class="btn" href="https://tubitv.com/" target="_blank" rel="noopener">Explore Tubi</a>
+  <p class="muted">If Tubi permits embedded playback in your browser, it may be available below.</p>
+  <iframe src="https://tubitv.com/" title="Tubi" loading="lazy"></iframe>
+  <p class="muted">If the viewing area is blank or blocked, use the Tubi button above. This is a service restriction, not a Nova Hub error.</p>
+ </div>
+</section>
+
+<section id="games">
+ <h2>🎮 Nova Game Center</h2>
+ <p class="muted">Games you can play directly on this page.</p>
+
+ <div class="grid">
+  <div class="card">
+   <div class="emoji">🧠</div>
+   <h3>Memory Match</h3>
+   <p>Match all eight pairs of symbols.</p>
+   <button class="btn" onclick="startMemory()">Start memory game</button>
+   <p id="moves">Moves: 0</p>
+   <div class="gamegrid" id="memory"></div>
+   <p id="memoryStatus" class="muted"></p>
+  </div>
+
+  <div class="card">
+   <div class="emoji">⚡</div>
+   <h3>Reaction Test</h3>
+   <p>Test how quickly you can react.</p>
+   <button class="btn" id="reactionBtn" onclick="reaction()">Start test</button>
+   <p id="reactionResult" class="muted">Ready?</p>
+  </div>
+
+  <div class="card">
+   <div class="emoji">🔢</div>
+   <h3>Number Challenge</h3>
+   <p>Guess the secret number between 1 and 20.</p>
+   <input type="number" id="guess" min="1" max="20" placeholder="Your guess">
+   <button class="btn" onclick="checkGuess()">Guess</button>
+   <button class="btn" onclick="newGuess()">New game</button>
+   <p id="guessResult" class="muted"></p>
+  </div>
+ </div>
+</section>
+
+<section id="discover">
+ <h2>🔎 Discover Nova</h2>
+ <p class="muted">Search through Nova's built-in sections and activities.</p>
+ <div class="grid" id="discoverGrid">
+  <div class="card searchable" data-name="youtube videos watch">
+   <div class="emoji">▶️</div><h3>YouTube</h3>
+   <p>Video player</p><button class="btn" onclick="go('watch')">Open</button>
+  </div>
+  <div class="card searchable" data-name="tubi movies television">
+   <div class="emoji">🎬</div><h3>Movies</h3>
+   <p>Movie center</p><button class="btn" onclick="go('movies')">Open</button>
+  </div>
+  <div class="card searchable" data-name="memory puzzle matching">
+   <div class="emoji">🧠</div><h3>Memory Match</h3>
+   <p>Brain challenge</p><button class="btn" onclick="go('games')">Play</button>
+  </div>
+  <div class="card searchable" data-name="reaction speed">
+   <div class="emoji">⚡</div><h3>Reaction Test</h3>
+   <p>Speed challenge</p><button class="btn" onclick="go('games')">Play</button>
+  </div>
+ </div>
+ <p id="noResults" class="muted hidden">No matching sections found.</p>
+</section>
+
 </main>
 
 <footer>
- Nova Learning Hub © 2026 · Learn Something New Every Day
+ 🌌 Nova Hub · Watch, Play, Discover · 2026
 </footer>
 
 <script>
-function filterCards(){
- const q=document.getElementById('search').value.toLowerCase();
- document.querySelectorAll('.card').forEach(card=>{
-  card.classList.toggle('hidden',
-   !card.dataset.name.toLowerCase().includes(q) &&
-   !card.innerText.toLowerCase().includes(q)
-  );
+function go(id){
+ document.getElementById(id).scrollIntoView({behavior:'smooth'});
+}
+function loadVideo(){
+ let v=document.getElementById('videoInput').value.trim();
+ let id='';
+ try{
+  if(v.includes('youtu.be/'))id=v.split('youtu.be/')[1].split(/[?&]/)[0];
+  else if(v.includes('youtube.com/watch'))id=new URL(v).searchParams.get('v');
+  else if(v.includes('youtube.com/embed/'))id=v.split('/embed/')[1].split(/[?&]/)[0];
+  else if(/^[a-zA-Z0-9_-]{11}$/.test(v))id=v;
+ }catch(e){}
+ const status=document.getElementById('videoStatus');
+ if(!id||!/^[a-zA-Z0-9_-]{11}$/.test(id)){
+  status.textContent='Please enter a valid YouTube video link or ID.';
+  return;
+ }
+ document.getElementById('youtube').src='https://www.youtube-nocookie.com/embed/'+id;
+ status.textContent='Video loaded. Playback depends on the video owner allowing embeds.';
+}
+function searchCards(){
+ let q=document.getElementById('search').value.toLowerCase();
+ let cards=document.querySelectorAll('.searchable');
+ let count=0;
+ cards.forEach(c=>{
+  let match=(c.innerText+' '+c.dataset.name).toLowerCase().includes(q);
+  c.classList.toggle('hidden',!match);
+  if(match)count++;
  });
+ document.getElementById('noResults').classList.toggle('hidden',count!==0);
+ document.getElementById('discover').scrollIntoView({behavior:'smooth'});
 }
 
-const questions=[
- {q:"What planet is known as the Red Planet?",a:["Venus","Mars","Jupiter"],c:1},
- {q:"What is 12 × 8?",a:["84","96","108"],c:1},
- {q:"What is the largest ocean?",a:["Atlantic","Indian","Pacific"],c:2},
- {q:"How many sides does a hexagon have?",a:["Five","Six","Eight"],c:1},
- {q:"What gas do plants absorb?",a:["Oxygen","Carbon dioxide","Hydrogen"],c:1}
-];
-let current=0,score=0;
+const symbols=['🚀','🌎','🎮','⭐','🎧','🔥','🍕','🐱'];
+let first=null,locked=false,matches=0,moveCount=0;
 
-function startGame(){
- current=0;score=0;
- showQuestion();
-}
-function showQuestion(){
- const q=questions[current];
- document.getElementById('question').textContent=
-  `Question ${current+1}/${questions.length}: ${q.q}`;
- document.getElementById('result').textContent=
-  `Score: ${score}`;
- const answers=document.getElementById('answers');
- answers.innerHTML="";
- q.a.forEach((answer,i)=>{
+function startMemory(){
+ let deck=[...symbols,...symbols].sort(()=>Math.random()-.5);
+ first=null;locked=false;matches=0;moveCount=0;
+ document.getElementById('moves').textContent='Moves: 0';
+ document.getElementById('memoryStatus').textContent='Find all the matching pairs!';
+ const board=document.getElementById('memory');
+ board.innerHTML='';
+ deck.forEach(symbol=>{
   const b=document.createElement('button');
-  b.textContent=answer;
-  b.onclick=()=>checkAnswer(i);
-  answers.appendChild(b);
+  b.className='tile';
+  b.textContent='?';
+  b.dataset.symbol=symbol;
+  b.onclick=()=>flip(b);
+  board.appendChild(b);
  });
 }
-function checkAnswer(i){
- if(i===questions[current].c)score++;
- current++;
- if(current<questions.length){
-  showQuestion();
+function flip(b){
+ if(locked||b.disabled||b===first)return;
+ b.textContent=b.dataset.symbol;
+ if(!first){first=b;return}
+ moveCount++;
+ document.getElementById('moves').textContent='Moves: '+moveCount;
+ if(first.dataset.symbol===b.dataset.symbol){
+  first.disabled=true;b.disabled=true;
+  first=null;matches++;
+  if(matches===8)document.getElementById('memoryStatus').textContent='🏆 You won! Great job!';
  }else{
-  document.getElementById('question').textContent="Challenge complete!";
-  document.getElementById('answers').innerHTML="";
-  document.getElementById('result').textContent=
-   `You scored ${score} out of ${questions.length}!`;
+  locked=true;
+  const old=first;
+  first=null;
+  setTimeout(()=>{
+   old.textContent='?';b.textContent='?';locked=false;
+  },750);
  }
 }
+let secret=0;
+function newGuess(){
+ secret=Math.floor(Math.random()*20)+1;
+ document.getElementById('guess').value='';
+ document.getElementById('guessResult').textContent='New number chosen. Good luck!';
+}
+function checkGuess(){
+ const n=Number(document.getElementById('guess').value);
+ let result=document.getElementById('guessResult');
+ if(!Number.isInteger(n)||n<1||n>20){
+  result.textContent='Enter a whole number from 1 to 20.';
+ }else if(n===secret){
+  result.textContent='🎉 Correct! You got it!';
+ }else{
+  result.textContent=n<secret?'Too low. Try again!':'Too high. Try again!';
+ }
+}
+newGuess();
+
+let reactionTimer=null,waiting=false,ready=false;
+function reaction(){
+ const b=document.getElementById('reactionBtn');
+ const r=document.getElementById('reactionResult');
+ if(waiting){
+  clearTimeout(reactionTimer);waiting=false;ready=false;
+  b.textContent='Start test';r.textContent='Too early! Try again.';
+  return;
+ }
+ if(ready){
+  const elapsed=Date.now()-reactionStart;
+  ready=false;b.textContent='Start test';
+  r.textContent='Your reaction time: '+elapsed+' ms';
+  return;
+ }
+ waiting=true;b.textContent='Wait...';r.textContent='Wait for green!';
+ reactionTimer=setTimeout(()=>{
+  waiting=false;ready=true;
+  reactionStart=Date.now();
+  b.textContent='CLICK NOW!';
+  b.style.background='#198b59';
+  r.textContent='GO!';
+  setTimeout(()=>b.style.background='',1000);
+ },1000+Math.random()*3000);
+}
+let reactionStart=0;
+startMemory();
 </script>
 </body>
 </html>
