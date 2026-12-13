@@ -4,7 +4,131 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Nova Hub</title>
-<style>
+<style>#nova-pro {
+  background: #081323;
+  color: #fff;
+  padding: 20px;
+  border-radius: 16px;
+  font-family: Arial, sans-serif;
+  min-height: 650px;
+}
+
+.nova-header {
+  text-align: center;
+  padding: 15px;
+}
+
+.nova-header h1 {
+  color: #55d9ff;
+  letter-spacing: 3px;
+}
+
+.nova-toolbar,
+.nova-searchbar,
+.nova-shortcuts {
+  display: flex;
+  gap: 9px;
+  flex-wrap: wrap;
+  margin: 15px 0;
+}
+
+#nova-pro button {
+  background: #163451;
+  color: white;
+  border: 1px solid #2878a9;
+  padding: 11px 16px;
+  border-radius: 9px;
+  cursor: pointer;
+}
+
+#nova-pro button:hover {
+  background: #087fbd;
+}
+
+.nova-searchbar input {
+  flex: 1;
+  min-width: 130px;
+  padding: 12px;
+  border-radius: 9px;
+  border: 1px solid #2878a9;
+  background: #fff;
+  color: #111;
+}
+
+.nova-searchbar select {
+  padding: 10px;
+  border-radius: 9px;
+}
+
+#novaTabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin: 15px 0;
+}
+
+#novaBrowserContent {
+  background: #10243b;
+  border-radius: 12px;
+  padding: 20px;
+  min-height: 380px;
+  overflow-wrap: anywhere;
+}
+
+.nova-welcome {
+  text-align: center;
+  padding: 50px 10px;
+}
+
+.nova-result {
+  padding: 15px 0;
+  border-bottom: 1px solid #35506b;
+}
+
+.nova-result h3 {
+  color: #59d9ff;
+}
+
+.nova-result p {
+  color: #d0deed;
+  line-height: 1.6;
+}
+
+.nova-result button {
+  margin-top: 5px;
+}
+
+.nova-bookmark-area {
+  margin-top: 25px;
+}
+
+#novaBookmarks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+#nova-pro footer {
+  text-align: center;
+  color: #8da9c4;
+  padding: 20px;
+  font-size: 12px;
+}
+
+@media(max-width:600px) {
+  #nova-pro {
+    padding: 10px;
+  }
+
+  .nova-searchbar {
+    flex-direction: column;
+  }
+
+  .nova-searchbar input {
+    box-sizing: border-box;
+    width: 100%;
+  }
+}
 *{box-sizing:border-box}
 body{margin:0;background:#0a1020;color:#f5f7ff;font-family:Arial,sans-serif}
 header{background:#111d33;padding:18px 6%;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:5;border-bottom:1px solid #293955}
@@ -266,61 +390,58 @@ document.getElementById("novaSearch").addEventListener("keydown", e => {
  </div>
 </section>
 <section id="browser">
-  <div id="nova-pro" style="
-    background:#091321;color:white;padding:20px;
-    border-radius:16px;font-family:Arial,sans-serif">
+  <div id="nova-pro">
 
-    <h2 style="color:#58d9ff">🌌 NOVA BROWSER PRO</h2>
+    <header class="nova-header">
+      <h1>🌌 NOVA BROWSER</h1>
+      <p>Your world. Your search. Your Nova.</p>
+    </header>
 
-    <div id="nova-tabs" style="display:flex;gap:8px;flex-wrap:wrap">
-      <button onclick="novaNewTab()">＋ New Tab</button>
+    <div class="nova-toolbar">
+      <button onclick="novaGoBack()">←</button>
+      <button onclick="novaGoForward()">→</button>
+      <button onclick="novaGoHome()">⌂</button>
+      <button onclick="novaNewTab()">＋</button>
     </div>
 
-    <div style="display:flex;gap:8px;flex-wrap:wrap;margin:15px 0">
-      <button onclick="novaBack()">←</button>
-      <button onclick="novaForward()">→</button>
-      <button onclick="novaHome()">⌂</button>
-      <button onclick="novaBookmark()">★ Save</button>
-    </div>
-
-    <div style="display:flex;gap:8px;flex-wrap:wrap">
-      <select id="nova-engine">
-        <option value="google">Google</option>
-        <option value="duck">DuckDuckGo</option>
-        <option value="bing">Bing</option>
+    <div class="nova-searchbar">
+      <select id="novaSearchEngine">
+        <option value="wiki">Nova Search</option>
       </select>
 
-      <input id="nova-search"
-        placeholder="Search or enter a website..."
-        style="flex:1;min-width:180px;padding:12px;border-radius:8px"
-        onkeydown="if(event.key==='Enter')novaSearch()">
+      <input
+        id="novaSearchInput"
+        placeholder="Search anything..."
+        onkeydown="if(event.key==='Enter')novaRunSearch()"
+      >
 
-      <button onclick="novaSearch()"
-        style="padding:12px;background:#168bd0;color:white;border:0;border-radius:8px">
-        Search
-      </button>
+      <button onclick="novaRunSearch()">Search</button>
     </div>
 
-    <div id="nova-content"
-      style="margin-top:20px;background:#10243b;padding:20px;border-radius:12px;min-height:350px">
+    <div id="novaTabs"></div>
 
-      <h2>Welcome to Nova</h2>
-      <p>Your internet starts here.</p>
+    <div id="novaBrowserContent">
+      <div class="nova-welcome">
+        <h2>Welcome to Nova Browser!</h2>
+        <p>What would you like to discover today?</p>
 
-      <div style="display:flex;gap:10px;flex-wrap:wrap">
-        <button onclick="novaQuickSearch('Google')">Google</button>
-        <button onclick="novaQuickSearch('YouTube')">YouTube</button>
-        <button onclick="novaQuickSearch('Wikipedia')">Wikipedia</button>
-        <button onclick="novaQuickSearch('DuckDuckGo')">DuckDuckGo</button>
+        <div class="nova-shortcuts">
+          <button onclick="novaQuickSearch('Technology')">Technology</button>
+          <button onclick="novaQuickSearch('Science')">Science</button>
+          <button onclick="novaQuickSearch('History')">History</button>
+          <button onclick="novaQuickSearch('Space')">Space</button>
+          <button onclick="novaQuickSearch('Video games')">Games</button>
+        </div>
       </div>
-
-      <h3>⭐ Bookmarks</h3>
-      <div id="nova-bookmarks"></div>
     </div>
 
-    <p style="color:#9db4ce;font-size:12px">
-      Nova Browser Pro · Search, tabs and bookmarks
-    </p>
+    <div class="nova-bookmark-area">
+      <h3>⭐ Saved Bookmarks</h3>
+      <div id="novaBookmarks"></div>
+    </div>
+
+    <footer>Nova Browser · Powered by Wikipedia Search</footer>
+
   </div>
 </section>
 
@@ -785,5 +906,345 @@ function novaBrowserOpen() {
 
   window.open(url.href, "_blank", "noopener,noreferrer");
 }
-</body>
+const NovaBrowser = (() => {
+  let tabs = [];
+  let activeTab = 0;
+  let bookmarks = [];
+
+  try {
+    bookmarks = JSON.parse(
+      localStorage.getItem("novaBookmarks") || "[]"
+    );
+  } catch {
+    bookmarks = [];
+  }
+
+  const content = () =>
+    document.getElementById("novaBrowserContent");
+
+  const input = () =>
+    document.getElementById("novaSearchInput");
+
+  function current() {
+    return tabs[activeTab];
+  }
+
+  function escapeHTML(value) {
+    return String(value).replace(/[&<>"']/g, c => ({
+      "&": "&amp;",
+      "<": "&lt;",
+      ">": "&gt;",
+      '"': "&quot;",
+      "'": "&#39;"
+    })[c]);
+  }
+
+  function homeHTML() {
+    return `
+      <div class="nova-welcome">
+        <h2>🌌 Welcome to Nova Browser!</h2>
+        <p>Your world. Your search. Your Nova.</p>
+        <div class="nova-shortcuts">
+          <button onclick="novaQuickSearch('Technology')">Technology</button>
+          <button onclick="novaQuickSearch('Science')">Science</button>
+          <button onclick="novaQuickSearch('Space')">Space</button>
+          <button onclick="novaQuickSearch('History')">History</button>
+        </div>
+      </div>`;
+  }
+
+  function renderTabs() {
+    const bar = document.getElementById("novaTabs");
+    bar.innerHTML = "";
+
+    tabs.forEach((tab, index) => {
+      const button = document.createElement("button");
+      button.textContent =
+        (index === activeTab ? "● " : "") + tab.name +
+        (tabs.length > 1 ? " ×" : "");
+
+      button.onclick = () => {
+        if (index === activeTab && tabs.length > 1) {
+          tabs.splice(index, 1);
+          activeTab = Math.max(0, activeTab - 1);
+        } else {
+          activeTab = index;
+        }
+        render();
+      };
+
+      bar.appendChild(button);
+    });
+  }
+
+  function renderBookmarks() {
+    const box = document.getElementById("novaBookmarks");
+    box.innerHTML = "";
+
+    bookmarks.forEach(item => {
+      const button = document.createElement("button");
+      button.textContent = "⭐ " + item.title;
+
+      button.onclick = () => openArticle(item.title);
+
+      box.appendChild(button);
+    });
+  }
+
+  function render() {
+    const tab = current();
+
+    content().innerHTML = tab.html;
+    input().value = tab.query || "";
+
+    renderTabs();
+    renderBookmarks();
+  }
+
+  function saveState(html, name, query) {
+    const tab = current();
+
+    tab.history = tab.history.slice(0, tab.position + 1);
+
+    tab.history.push({
+      html,
+      name,
+      query
+    });
+
+    tab.position++;
+    tab.html = html;
+    tab.name = name;
+    tab.query = query || "";
+
+    render();
+  }
+
+  async function search(query) {
+    if (!query.trim()) return;
+
+    input().value = query;
+
+    saveState(
+      "<h2>🔎 Searching Nova...</h2><p>Please wait...</p>",
+      query.slice(0, 18),
+      query
+    );
+
+    try {
+      const api = new URL(
+        "https://en.wikipedia.org/w/api.php"
+      );
+
+      api.searchParams.set("action", "query");
+      api.searchParams.set("list", "search");
+      api.searchParams.set("srsearch", query);
+      api.searchParams.set("srlimit", "10");
+      api.searchParams.set("format", "json");
+      api.searchParams.set("origin", "*");
+
+      const response = await fetch(api);
+      if (!response.ok) throw new Error("Search unavailable");
+
+      const data = await response.json();
+      const results = data.query.search;
+
+      if (!results.length) {
+        saveState(
+          `<h2>No results found</h2>
+           <p>Try another search.</p>`,
+          "No Results",
+          query
+        );
+        return;
+      }
+
+      const html = `
+        <h2>🔎 Search Results</h2>
+        <p>Results for: ${escapeHTML(query)}</p>
+
+        ${results.map(item => `
+          <div class="nova-result">
+            <h3>${escapeHTML(item.title)}</h3>
+            <p>${escapeHTML(
+              item.snippet.replace(/<[^>]*>/g, "")
+            )}</p>
+            <button onclick="novaOpenArticle(
+              '${encodeURIComponent(item.title)}'
+            )">Read Article →</button>
+          </div>
+        `).join("")}
+      `;
+
+      saveState(html, query.slice(0, 18), query);
+
+    } catch (error) {
+      saveState(
+        `<h2>Search unavailable</h2>
+         <p>Check your internet connection and try again.</p>`,
+        "Search Error",
+        query
+      );
+    }
+  }
+
+  async function article(title) {
+    const tab = current();
+
+    saveState(
+      "<h2>Loading article...</h2>",
+      title.slice(0, 18),
+      title
+    );
+
+    try {
+      const url =
+        "https://en.wikipedia.org/api/rest_v1/page/summary/" +
+        encodeURIComponent(title);
+
+      const response = await fetch(url);
+      if (!response.ok) throw new Error("Article unavailable");
+
+      const data = await response.json();
+
+      const html = `
+        <h2>${escapeHTML(data.title)}</h2>
+
+        ${data.thumbnail ?
+          `<img src="${escapeHTML(data.thumbnail.source)}"
+          alt="" style="max-width:100%;max-height:260px;
+          object-fit:contain;border-radius:10px">` : ""}
+
+        <p style="line-height:1.8">
+          ${escapeHTML(data.extract || "No summary available.")}
+        </p>
+
+        <p>
+          <a href="${escapeHTML(data.content_urls.desktop.page)}"
+             target="_blank" rel="noopener noreferrer">
+             Read full Wikipedia article ↗
+          </a>
+        </p>
+
+        <button onclick="novaRunSearch()">Back to Search</button>
+        <button onclick="novaSaveBookmark(
+          '${encodeURIComponent(data.title)}'
+        )">⭐ Bookmark</button>
+      `;
+
+      saveState(html, data.title.slice(0, 18), title);
+
+    } catch (error) {
+      saveState(
+        "<h2>Article unavailable</h2><p>Please try again.</p>",
+        "Article Error",
+        title
+      );
+    }
+  }
+
+  function newTab() {
+    tabs.push({
+      name: "New Tab",
+      query: "",
+      html: homeHTML(),
+      history: [],
+      position: -1
+    });
+
+    activeTab = tabs.length - 1;
+    render();
+  }
+
+  function goBack() {
+    const tab = current();
+
+    if (tab.position > 0) {
+      tab.position--;
+      const item = tab.history[tab.position];
+
+      tab.html = item.html;
+      tab.name = item.name;
+      tab.query = item.query;
+
+      render();
+    }
+  }
+
+  function goForward() {
+    const tab = current();
+
+    if (tab.position < tab.history.length - 1) {
+      tab.position++;
+      const item = tab.history[tab.position];
+
+      tab.html = item.html;
+      tab.name = item.name;
+      tab.query = item.query;
+
+      render();
+    }
+  }
+
+  function saveBookmark(title) {
+    if (!bookmarks.some(item => item.title === title)) {
+      bookmarks.push({ title });
+
+      localStorage.setItem(
+        "novaBookmarks",
+        JSON.stringify(bookmarks)
+      );
+    }
+
+    renderBookmarks();
+  }
+
+  newTab();
+
+  return {
+    search,
+    article,
+    newTab,
+    goBack,
+    goForward,
+    home: () => {
+      saveState(homeHTML(), "Home", "");
+    },
+    bookmark: saveBookmark
+  };
+})();
+
+function novaRunSearch() {
+  NovaBrowser.search(
+    document.getElementById("novaSearchInput").value
+  );
+}
+
+function novaQuickSearch(query) {
+  NovaBrowser.search(query);
+}
+
+function novaOpenArticle(encodedTitle) {
+  NovaBrowser.article(decodeURIComponent(encodedTitle));
+}
+
+function novaSaveBookmark(encodedTitle) {
+  NovaBrowser.bookmark(decodeURIComponent(encodedTitle));
+}
+
+function novaNewTab() {
+  NovaBrowser.newTab();
+}
+
+function novaGoBack() {
+  NovaBrowser.goBack();
+}
+
+function novaGoForward() {
+  NovaBrowser.goForward();
+}
+
+function novaGoHome() {
+  NovaBrowser.home();
+}</body>
 </html>
