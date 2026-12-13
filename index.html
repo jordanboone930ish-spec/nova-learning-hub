@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nova Learning Hub</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#0b1220;color:#f5f7ff;
+ font-family:Arial,sans-serif
+}
+header{
+ padding:22px 7%;display:flex;justify-content:space-between;
+ align-items:center;background:#111d32;border-bottom:1px solid #263653
+}
+.logo{font-size:23px;font-weight:bold;color:#66d9ff}
+nav a{color:#cbd7e9;text-decoration:none;margin-left:18px;font-size:14px}
+.hero{padding:65px 8%;background:linear-gradient(120deg,#152e50,#183c55,#172442)}
+.hero h1{font-size:42px;margin:0 0 12px}
+.hero p{color:#c5d5e9;max-width:550px;line-height:1.6}
+.search{padding:14px;width:100%;max-width:480px;border:0;border-radius:10px;margin-top:15px;font-size:16px}
+main{padding:30px 7%}
+h2{margin-top:35px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:18px}
+.card{
+ background:#17243a;border:1px solid #2b3d59;
+ padding:24px;border-radius:15px;transition:.2s
+}
+.card:hover{transform:translateY(-4px);border-color:#66d9ff}
+.card .emoji{font-size:34px}
+.card h3{margin:14px 0 8px}
+.card p{color:#aebed2;font-size:14px;line-height:1.5}
+.card a,.play{
+ display:inline-block;background:#2477a8;color:white;
+ text-decoration:none;padding:11px 16px;border-radius:8px;
+ border:0;cursor:pointer;margin-top:10px;font-size:14px
+}
+.gamebox{background:#17243a;padding:25px;border-radius:15px}
+#question{font-size:19px}
+#answers button{display:block;width:100%;margin:8px 0;padding:12px;background:#253b59;color:white;border:0;border-radius:8px;cursor:pointer}
+#result{color:#66d9ff;margin-top:12px}
+footer{text-align:center;padding:30px;color:#8da2bd;font-size:13px}
+.hidden{display:none}
+</style>
+</head>
+<body>
+
+<header>
+ <div class="logo">🎓 NOVA HUB</div>
+ <nav>
+  <a href="#resources">Resources</a>
+  <a href="#games">Games</a>
+  <a href="#about">About</a>
+ </nav>
+</header>
+
+<section class="hero">
+ <h1>Learn. Explore. Play.</h1>
+ <p>
+ Welcome to Nova Learning Hub!
+ Discover educational videos, entertainment,
+ interactive games, and fun learning activities
+ all in one place.
+ </p>
+ <input class="search" id="search" placeholder="Search resources and games..." oninput="filterCards()">
+</section>
+
+<main>
+ <h2 id="resources">📚 Digital Resources</h2>
+ <div class="grid" id="resourceGrid">
+
+  <div class="card" data-name="youtube educational videos">
+   <div class="emoji">▶️</div>
+   <h3>YouTube</h3>
+   <p>Explore educational videos, tutorials, science, history, and more.</p>
+   <a href="https://www.youtube.com/" target="_blank" rel="noopener">Explore Videos ↗</a>
+  </div>
+
+  <div class="card" data-name="tubi movies entertainment">
+   <div class="emoji">🎬</div>
+   <h3>Tubi</h3>
+   <p>Explore free movies and television entertainment.</p>
+   <a href="https://tubitv.com/" target="_blank" rel="noopener">Visit Tubi ↗</a>
+  </div>
+
+  <div class="card" data-name="puzzles brain games">
+   <div class="emoji">🧠</div>
+   <h3>Brain Challenges</h3>
+   <p>Practice problem-solving and test your knowledge.</p>
+   <a href="#games">Play Now ↓</a>
+  </div>
+
+  <div class="card" data-name="math learning">
+   <div class="emoji">🔢</div>
+   <h3>Math Learning</h3>
+   <p>Practice mathematics and improve your skills.</p>
+   <a href="https://www.khanacademy.org/" target="_blank" rel="noopener">Start Learning ↗</a>
+  </div>
+
+ </div>
+
+ <h2 id="games">🎮 Interactive Games</h2>
+ <div class="gamebox">
+  <h3>Nova Trivia Challenge</h3>
+  <p>Answer questions and see how many you can get right!</p>
+  <p id="question">Press Start to begin.</p>
+  <div id="answers"></div>
+  <p id="result"></p>
+  <button class="play" onclick="startGame()">Start Game</button>
+ </div>
+
+ <h2>🕹️ More Learning Games</h2>
+ <div class="grid">
+  <div class="card" data-name="word games vocabulary">
+   <div class="emoji">🔤</div>
+   <h3>Word Games</h3>
+   <p>Build vocabulary and improve spelling.</p>
+   <a href="https://www.wordgames.com/" target="_blank" rel="noopener">Explore Games ↗</a>
+  </div>
+  <div class="card" data-name="geography maps">
+   <div class="emoji">🌎</div>
+   <h3>Geography Games</h3>
+   <p>Discover countries, capitals, and geography.</p>
+   <a href="https://www.geoguessr.com/" target="_blank" rel="noopener">Explore ↗</a>
+  </div>
+  <div class="card" data-name="coding programming">
+   <div class="emoji">💻</div>
+   <h3>Coding Games</h3>
+   <p>Learn programming through interactive activities.</p>
+   <a href="https://code.org/" target="_blank" rel="noopener">Start Coding ↗</a>
+  </div>
+ </div>
+
+ <section id="about">
+  <h2>About Nova Hub</h2>
+  <p style="color:#aebed2;line-height:1.7">
+   Nova Learning Hub is a free digital platform for
+   educational exploration, creativity, entertainment,
+   and interactive learning.
+  </p>
+ </section>
+</main>
+
+<footer>
+ Nova Learning Hub © 2026 · Learn Something New Every Day
+</footer>
+
+<script>
+function filterCards(){
+ const q=document.getElementById('search').value.toLowerCase();
+ document.querySelectorAll('.card').forEach(card=>{
+  card.classList.toggle('hidden',
+   !card.dataset.name.toLowerCase().includes(q) &&
+   !card.innerText.toLowerCase().includes(q)
+  );
+ });
+}
+
+const questions=[
+ {q:"What planet is known as the Red Planet?",a:["Venus","Mars","Jupiter"],c:1},
+ {q:"What is 12 × 8?",a:["84","96","108"],c:1},
+ {q:"What is the largest ocean?",a:["Atlantic","Indian","Pacific"],c:2},
+ {q:"How many sides does a hexagon have?",a:["Five","Six","Eight"],c:1},
+ {q:"What gas do plants absorb?",a:["Oxygen","Carbon dioxide","Hydrogen"],c:1}
+];
+let current=0,score=0;
+
+function startGame(){
+ current=0;score=0;
+ showQuestion();
+}
+function showQuestion(){
+ const q=questions[current];
+ document.getElementById('question').textContent=
+  `Question ${current+1}/${questions.length}: ${q.q}`;
+ document.getElementById('result').textContent=
+  `Score: ${score}`;
+ const answers=document.getElementById('answers');
+ answers.innerHTML="";
+ q.a.forEach((answer,i)=>{
+  const b=document.createElement('button');
+  b.textContent=answer;
+  b.onclick=()=>checkAnswer(i);
+  answers.appendChild(b);
+ });
+}
+function checkAnswer(i){
+ if(i===questions[current].c)score++;
+ current++;
+ if(current<questions.length){
+  showQuestion();
+ }else{
+  document.getElementById('question').textContent="Challenge complete!";
+  document.getElementById('answers').innerHTML="";
+  document.getElementById('result').textContent=
+   `You scored ${score} out of ${questions.length}!`;
+ }
+}
+</script>
+</body>
+</html>
