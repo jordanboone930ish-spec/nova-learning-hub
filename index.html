@@ -266,67 +266,267 @@ document.getElementById("novaSearch").addEventListener("keydown", e => {
  </div>
 </section>
 <section id="browser">
-  <h2>🌐 Nova Browser</h2>
-  <div class="panel">
-    <h3>Search the Internet</h3>
+  <div id="nova-pro" style="
+    background:#091321;color:white;padding:20px;
+    border-radius:16px;font-family:Arial,sans-serif">
 
-    <form onsubmit="novaBrowse(event)">
-      <input id="novaAddress"
-        placeholder="Search or enter a website..."
-        style="width:75%;max-width:600px">
+    <h2 style="color:#58d9ff">🌌 NOVA BROWSER PRO</h2>
 
-      <button class="btn">Search</button>
-    </form>
-
-    <div style="margin:15px 0">
-      <button class="btn" onclick="novaBrowserHome()">Home</button>
-      <button class="btn" onclick="novaBrowserBack()">Back</button>
-      <button class="btn" onclick="novaBrowserForward()">Forward</button>
-      <button class="btn" onclick="novaBrowserOpen()">Open in New Tab</button>
+    <div id="nova-tabs" style="display:flex;gap:8px;flex-wrap:wrap">
+      <button onclick="novaNewTab()">＋ New Tab</button>
     </div>
 
-    <p id="novaBrowserStatus" class="muted">
-      Welcome to Nova Browser!
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin:15px 0">
+      <button onclick="novaBack()">←</button>
+      <button onclick="novaForward()">→</button>
+      <button onclick="novaHome()">⌂</button>
+      <button onclick="novaBookmark()">★ Save</button>
+    </div>
+
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <select id="nova-engine">
+        <option value="google">Google</option>
+        <option value="duck">DuckDuckGo</option>
+        <option value="bing">Bing</option>
+      </select>
+
+      <input id="nova-search"
+        placeholder="Search or enter a website..."
+        style="flex:1;min-width:180px;padding:12px;border-radius:8px"
+        onkeydown="if(event.key==='Enter')novaSearch()">
+
+      <button onclick="novaSearch()"
+        style="padding:12px;background:#168bd0;color:white;border:0;border-radius:8px">
+        Search
+      </button>
+    </div>
+
+    <div id="nova-content"
+      style="margin-top:20px;background:#10243b;padding:20px;border-radius:12px;min-height:350px">
+
+      <h2>Welcome to Nova</h2>
+      <p>Your internet starts here.</p>
+
+      <div style="display:flex;gap:10px;flex-wrap:wrap">
+        <button onclick="novaQuickSearch('Google')">Google</button>
+        <button onclick="novaQuickSearch('YouTube')">YouTube</button>
+        <button onclick="novaQuickSearch('Wikipedia')">Wikipedia</button>
+        <button onclick="novaQuickSearch('DuckDuckGo')">DuckDuckGo</button>
+      </div>
+
+      <h3>⭐ Bookmarks</h3>
+      <div id="nova-bookmarks"></div>
+    </div>
+
+    <p style="color:#9db4ce;font-size:12px">
+      Nova Browser Pro · Search, tabs and bookmarks
     </p>
-
-    <iframe id="novaWebFrame"
-      title="Nova Web Browser"
-      style="width:100%;height:600px;background:white"
-      loading="lazy">
-    </iframe>
   </div>
 </section>
-<section id="discover">
- <h2>🔎 Discover Nova</h2>
- <p class="muted">Search through Nova's built-in sections and activities.</p>
- <div class="grid" id="discoverGrid">
-  <div class="card searchable" data-name="youtube videos watch">
-   <div class="emoji">▶️</div><h3>YouTube</h3>
-   <p>Video player</p><button class="btn" onclick="go('watch')">Open</button>
-  </div>
-  <div class="card searchable" data-name="tubi movies television">
-   <div class="emoji">🎬</div><h3>Movies</h3>
-   <p>Movie center</p><button class="btn" onclick="go('movies')">Open</button>
-  </div>
-  <div class="card searchable" data-name="memory puzzle matching">
-   <div class="emoji">🧠</div><h3>Memory Match</h3>
-   <p>Brain challenge</p><button class="btn" onclick="go('games')">Play</button>
-  </div>
-  <div class="card searchable" data-name="reaction speed">
-   <div class="emoji">⚡</div><h3>Reaction Test</h3>
-   <p>Speed challenge</p><button class="btn" onclick="go('games')">Play</button>
-  </div>
- </div>
- <p id="noResults" class="muted hidden">No matching sections found.</p>
-</section>
-
-</main>
-
-<footer>
- 🌌 Nova Hub · Watch, Play, Discover · 2026
-</footer>
 
 <script>
+(function () {
+  let tabs = [];
+  let active = 0;
+  let bookmarks = [];
+
+  const content = document.getElementById("nova-content");
+  const search = document.getElementById("nova-search");
+  const engine = document.getElementById("nova-engine");
+  const tabBar = document.getElementById("nova-tabs");
+
+  function current() {
+    return tabs[active];
+  }
+
+  function safeURL(value) {
+    try {
+      const u = new URL(value);
+      return ["http:", "https:"].includes(u.protocol) ? u.href : null;
+    } catch {
+      return null;
+    }
+  }
+
+  function renderTabs() {
+    tabBar.innerHTML = "";
+    tabs.forEach((tab, i) => {
+      const b = document.createElement("button");
+      b.textContent = (i === active ? "● " : "") + tab.name;
+      b.onclick = () => {
+        active = i;
+        render();
+      };
+      tabBar.appendChild(b);
+    });
+
+    const add = document.createElement("button");
+    add.textContent = "＋ New Tab";
+    add.onclick = novaNewTab;
+    tabBar.appendChild(add);
+  }
+
+  function renderBookmarks() {
+    const box = document.getElementById("nova-bookmarks");
+    box.innerHTML = "";
+
+    bookmarks.forEach(url => {
+      const b = document.createElement("button");
+      b.textContent = "★ " + url;
+      b.style.margin = "5px";
+      b.onclick = () => navigate(url);
+      box.appendChild(b);
+    });
+  }
+
+  function render() {
+    renderTabs();
+    search.value = current().address || "";
+    content.innerHTML = current().html;
+    renderBookmarks();
+  }
+
+  function navigate(url) {
+    const tab = current();
+    tab.history = tab.history.slice(0, tab.index + 1);
+    tab.history.push(url);
+    tab.index++;
+    tab.address = url;
+    tab.name = new URL(url).hostname;
+    tab.html = `
+      <h2>🌐 ${tab.name}</h2>
+      <p>This website may block being displayed inside Nova.</p>
+      <a href="${url}" target="_blank" rel="noopener noreferrer">
+        Open ${tab.name} in a new tab ↗
+      </a>
+      <p>Nova keeps your other tabs available here.</p>
+    `;
+    render();
+    window.open(url, "_blank", "noopener,noreferrer");
+  }
+
+  window.novaSearch = function () {
+    const q = search.value.trim();
+    if (!q) return;
+
+    const url = safeURL(q);
+
+    if (url) {
+      navigate(url);
+      return;
+    }
+
+    let target;
+
+    if (engine.value === "duck") {
+      target = "https://duckduckgo.com/?q=";
+    } else if (engine.value === "bing") {
+      target = "https://www.bing.com/search?q=";
+    } else {
+      target = "https://www.google.com/search?q=";
+    }
+
+    const full = target + encodeURIComponent(q);
+
+    current().address = q;
+    current().name = q.slice(0, 18);
+    current().history.push(full);
+    current().index = current().history.length - 1;
+    current().html = `
+      <h2>🔎 Search: ${escapeHTML(q)}</h2>
+      <p>Your search is opening in a new tab.</p>
+      <a href="${full}" target="_blank" rel="noopener noreferrer">
+        View search results ↗
+      </a>
+    `;
+
+    render();
+    window.open(full, "_blank", "noopener,noreferrer");
+  };
+
+  function escapeHTML(s) {
+    return s.replace(/[&<>"']/g, c => ({
+      "&":"&amp;","<":"&lt;",">":"&gt;",
+      '"':"&quot;","'":"&#39;"
+    })[c]);
+  }
+
+  window.novaQuickSearch = function (q) {
+    search.value = q;
+    novaSearch();
+  };
+
+  window.novaNewTab = function () {
+    tabs.push({
+      name: "New Tab",
+      address: "",
+      history: [],
+      index: -1,
+      html: `
+        <h2>🌌 Welcome to Nova</h2>
+        <p>Search for anything using the address bar.</p>
+        <h3>Quick Links</h3>
+        <button onclick="novaQuickSearch('YouTube')">YouTube</button>
+        <button onclick="novaQuickSearch('Wikipedia')">Wikipedia</button>
+        <button onclick="novaQuickSearch('weather')">Weather</button>
+      `
+    });
+    active = tabs.length - 1;
+    render();
+  };
+
+  window.novaHome = function () {
+    current().name = "Home";
+    current().address = "";
+    current().html = `
+      <h2>🌌 Welcome to Nova Browser</h2>
+      <p>Your personal internet dashboard.</p>
+      <button onclick="novaQuickSearch('Google')">Google</button>
+      <button onclick="novaQuickSearch('YouTube')">YouTube</button>
+      <button onclick="novaQuickSearch('Wikipedia')">Wikipedia</button>
+    `;
+    render();
+  };
+
+  window.novaBack = function () {
+    const t = current();
+    if (t.index > 0) {
+      t.index--;
+      navigateHistory(t);
+    }
+  };
+
+  window.novaForward = function () {
+    const t = current();
+    if (t.index < t.history.length - 1) {
+      t.index++;
+      navigateHistory(t);
+    }
+  };
+
+  function navigateHistory(t) {
+    const url = t.history[t.index];
+    t.address = url;
+    t.name = new URL(url).hostname;
+    t.html = `
+      <h2>${t.name}</h2>
+      <a href="${url}" target="_blank" rel="noopener noreferrer">
+        Reopen website ↗
+      </a>
+    `;
+    render();
+  }
+
+  window.novaBookmark = function () {
+    const url = current().address;
+    if (!url) return;
+    if (!bookmarks.includes(url)) bookmarks.push(url);
+    renderBookmarks();
+  };
+
+  novaNewTab();
+})();
+</script>
 function go(id){
  document.getElementById(id).scrollIntoView({behavior:'smooth'});
 }
