@@ -49,6 +49,7 @@ footer{text-align:center;color:#8195b2;padding:35px}
   <button onclick="go('movies')">Movies</button>
   <button onclick="go('games')">Games</button>
   <button onclick="go('discover')">Discover</button>
+  <button onclick="go('browser')">🌐 Nova Browser</button>
  </nav>
 </header>
 
@@ -264,7 +265,37 @@ document.getElementById("novaSearch").addEventListener("keydown", e => {
   </div>
  </div>
 </section>
+<section id="browser">
+  <h2>🌐 Nova Browser</h2>
+  <div class="panel">
+    <h3>Search the Internet</h3>
 
+    <form onsubmit="novaBrowse(event)">
+      <input id="novaAddress"
+        placeholder="Search or enter a website..."
+        style="width:75%;max-width:600px">
+
+      <button class="btn">Search</button>
+    </form>
+
+    <div style="margin:15px 0">
+      <button class="btn" onclick="novaBrowserHome()">Home</button>
+      <button class="btn" onclick="novaBrowserBack()">Back</button>
+      <button class="btn" onclick="novaBrowserForward()">Forward</button>
+      <button class="btn" onclick="novaBrowserOpen()">Open in New Tab</button>
+    </div>
+
+    <p id="novaBrowserStatus" class="muted">
+      Welcome to Nova Browser!
+    </p>
+
+    <iframe id="novaWebFrame"
+      title="Nova Web Browser"
+      style="width:100%;height:600px;background:white"
+      loading="lazy">
+    </iframe>
+  </div>
+</section>
 <section id="discover">
  <h2>🔎 Discover Nova</h2>
  <p class="muted">Search through Nova's built-in sections and activities.</p>
@@ -413,6 +444,81 @@ function reaction(){
 }
 let reactionStart=0;
 startMemory();
-</script>
+</script>let novaHistory = [];
+let novaHistoryIndex = -1;
+
+function novaBrowse(event) {
+  event.preventDefault();
+
+  const input = document.getElementById("novaAddress");
+  let value = input.value.trim();
+
+  if (!value) return;
+
+  let url;
+
+  if (/^https?:\/\//i.test(value)) {
+    url = value;
+  } else if (/^[^\s]+\.[^\s]+$/.test(value)) {
+    url = "https://" + value;
+  } else {
+    url = "https://www.google.com/search?q=" +
+      encodeURIComponent(value);
+  }
+
+  novaNavigate(url);
+}
+
+function novaNavigate(url) {
+  novaHistory = novaHistory.slice(0, novaHistoryIndex + 1);
+  novaHistory.push(url);
+  novaHistoryIndex++;
+
+  document.getElementById("novaWebFrame").src = url;
+  document.getElementById("novaAddress").value = url;
+  document.getElementById("novaBrowserStatus").textContent =
+    "Browsing: " + url;
+}
+
+function novaBrowserHome() {
+  novaNavigate("https://duckduckgo.com/");
+}
+
+function novaBrowserBack() {
+  if (novaHistoryIndex > 0) {
+    novaHistoryIndex--;
+    const url = novaHistory[novaHistoryIndex];
+    document.getElementById("novaWebFrame").src = url;
+    document.getElementById("novaAddress").value = url;
+  }
+}
+
+function novaBrowserForward() {
+  if (novaHistoryIndex < novaHistory.length - 1) {
+    novaHistoryIndex++;
+    const url = novaHistory[novaHistoryIndex];
+    document.getElementById("novaWebFrame").src = url;
+    document.getElementById("novaAddress").value = url;
+  }
+}
+
+function novaBrowserOpen() {
+  const value = document.getElementById("novaAddress").value.trim();
+  if (!value) return;
+
+  let url;
+
+  try {
+    url = new URL(value);
+    if (!["http:", "https:"].includes(url.protocol)) return;
+  } catch {
+    url = new URL(
+      "https://www.google.com/search?q=" +
+      encodeURIComponent(value)
+    );
+  }
+
+  window.open(url.href, "_blank", "noopener,noreferrer");
+}
 </body>
 </html>
