@@ -86,88 +86,135 @@ footer{text-align:center;color:#8195b2;padding:35px}
  </div>
 </section>
 
-<section id="watch">
+section id="watch">
   <h2>▶️ Nova YouTube Center</h2>
-
   <div class="panel">
-    <h3>Find something to watch</h3>
-    <p class="muted">Search YouTube videos without leaving Nova Hub.</p>
+    <h3>What do you want to watch?</h3>
 
-    <form id="ytSearch" style="display:flex;gap:8px;flex-wrap:wrap">
-      <input
-        id="ytQuery"
-        placeholder="Search anything..."
-        style="flex:1;min-width:180px"
-        required
-      >
-      <button class="btn" type="submit">🔎 Search</button>
-    </form>
+    <input id="novaSearch"
+      placeholder="Search YouTube..."
+      style="width:75%;max-width:500px">
 
-    <div id="ytResults" style="margin-top:20px">
-      <p class="muted">Search for a video to get started.</p>
-    </div>
+    <button class="btn" onclick="novaYouTubeSearch()">
+      🔎 Search
+    </button>
 
-    <div id="ytPlayer" class="hidden" style="margin-top:20px">
-      <h3 id="ytTitle">Now Playing</h3>
-      <iframe
-        id="ytFrame"
-        title="YouTube player"
+    <p id="novaStatus" class="muted">
+      Search for videos to get started.
+    </p>
+
+    <div id="novaResults"
+      class="grid" style="margin-top:20px"></div>
+
+    <div id="novaPlayer" class="hidden"
+      style="margin-top:25px">
+      <h3 id="novaPlayingTitle">Now Playing</h3>
+      <iframe id="novaFrame"
+        title="Nova YouTube Player"
         allowfullscreen
-        allow="autoplay; encrypted-media; picture-in-picture"
-      ></iframe>
-      <button class="btn" onclick="backToResults()">← Back to results</button>
+        allow="accelerometer; autoplay; encrypted-media; picture-in-picture">
+      </iframe>
+      <button class="btn" onclick="novaBack()">
+        ← Back to results
+      </button>
     </div>
   </div>
 </section>
 
 <script>
-let lastQuery = "";
+const NOVA_API_KEY = "PASTE_YOUR_API_KEY_HERE";
 
-document.getElementById("ytSearch").addEventListener("submit",function(e){
-  e.preventDefault();
+async function novaYouTubeSearch() {
+  const query = document.getElementById("novaSearch").value.trim();
+  const status = document.getElementById("novaStatus");
+  const results = document.getElementById("novaResults");
 
-  const q=document.getElementById("ytQuery").value.trim();
-  if(!q)return;
+  if (!query) {
+    status.textContent = "Type something to search!";
+    return;
+  }
 
-  lastQuery=q;
+  status.textContent = "Searching YouTube...";
+  results.innerHTML = "";
+  document.getElementById("novaPlayer").classList.add("hidden");
 
-  const results=document.getElementById("ytResults");
-  const player=document.getElementById("ytPlayer");
+  try {
+    const url = new URL(
+      "https://www.googleapis.com/youtube/v3/search"
+    );
 
-  player.classList.add("hidden");
-  results.classList.remove("hidden");
+    url.search = new URLSearchParams({
+      part: "snippet",
+      type: "video",
+      maxResults: "12",
+      q: query,
+      key: NOVA_API_KEY
+    });
 
-  results.innerHTML=`
-    <h3>Search results for: ${escapeText(q)}</h3>
-    <iframe
-      title="YouTube search results"
-      src="https://www.youtube.com/embed?listType=search&list=${encodeURIComponent(q)}"
-      style="width:100%;height:400px"
-      allowfullscreen>
-    </iframe>
-    <p class="muted">
-      If YouTube does not display search results in this area,
-      use the embedded search alternative below.
-    </p>
-    <a class="btn"
-       href="https://www.youtube.com/results?search_query=${encodeURIComponent(q)}"
-       target="_blank" rel="noopener">
-       Open YouTube search
-    </a>
-  `;
+    const response = await fetch(url);
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.error?.message || "YouTube search failed.");
+    }
+
+    if (!data.items || data.items.length === 0) {
+      status.textContent = "No videos found. Try another search.";
+      return;
+    }
+
+    status.textContent = "Search results for: " + query;
+
+    data.items.forEach(video => {
+      const id = video.id.videoId;
+      const title = video.snippet.title;
+      const thumbnail = video.snippet.thumbnails.medium?.url;
+
+      const card = document.createElement("div");
+      card.className = "card";
+
+      const img = document.createElement("img");
+      img.src = thumbnail || "";
+      img.alt = title;
+      img.style.width = "100%";
+      img.style.borderRadius = "9px";
+
+      const heading = document.createElement("h3");
+      heading.textContent = title;
+
+      const play = document.createElement("button");
+      play.className = "btn";
+      play.textContent = "▶ Watch in Nova";
+      play.onclick = () => novaPlayVideo(id, title);
+
+      card.append(img, heading, play);
+      results.appendChild(card);
+    });
+
+  } catch (error) {
+    status.textContent = "Error: " + error.message;
+  }
+}
+
+function novaPlayVideo(id, title) {
+  document.getElementById("novaResults").classList.add("hidden");
+  document.getElementById("novaPlayer").classList.remove("hidden");
+  document.getElementById("novaPlayingTitle").textContent = title;
+
+  document.getElementById("novaFrame").src =
+    "https://www.youtube-nocookie.com/embed/" +
+    encodeURIComponent(id);
+}
+
+function novaBack() {
+  document.getElementById("novaFrame").src = "";
+  document.getElementById("novaPlayer").classList.add("hidden");
+  document.getElementById("novaResults").classList.remove("hidden");
+}
+
+document.getElementById("novaSearch").addEventListener("keydown", e => {
+  if (e.key === "Enter") novaYouTubeSearch();
 });
-
-function escapeText(s){
-  return s.replace(/[&<>"']/g,c=>({
-    "&":"&amp;","<":"&lt;",">":"&gt;",
-    '"':"&quot;","'":"&#39;"
-  }[c]));
-}
-
-function backToResults(){
-  document.getElementById("ytPlayer").classList.add("hidden");
-  document.getElementById("ytResults").classList.remove("hidden");
-}
 </script>
 
 <section id="movies">
