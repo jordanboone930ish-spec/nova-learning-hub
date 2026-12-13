@@ -326,9 +326,74 @@ document.getElementById("novaSearch").addEventListener("keydown", e => {
 
 <script>
 (function () {
-  let tabs = [];
-  let active = 0;
-  let bookmarks = [];
+  const content = document.getElementById("nova-content");
+  const search = document.getElementById("nova-search");
+
+  let history = [];
+  let position = -1;
+
+  function showSearch(query) {
+    const url =
+      "https://html.duckduckgo.com/html/?q=" +
+      encodeURIComponent(query);
+
+    history = history.slice(0, position + 1);
+    history.push(url);
+    position++;
+
+    content.innerHTML = `
+      <h2>🔎 Nova Search</h2>
+      <iframe
+        src="${url}"
+        title="Nova Search Results"
+        style="width:100%;height:650px;border:0;background:white"
+      ></iframe>
+    `;
+  }
+
+  window.novaSearch = function () {
+    const query = search.value.trim();
+    if (!query) return;
+    showSearch(query);
+  };
+
+  window.novaHome = function () {
+    content.innerHTML = `
+      <h2>🌌 Welcome to Nova Browser</h2>
+      <p>Search the internet without leaving Nova.</p>
+      <button onclick="novaQuickSearch('YouTube')">YouTube</button>
+      <button onclick="novaQuickSearch('Wikipedia')">Wikipedia</button>
+      <button onclick="novaQuickSearch('Technology')">Technology</button>
+    `;
+  };
+
+  window.novaQuickSearch = function (query) {
+    search.value = query;
+    showSearch(query);
+  };
+
+  window.novaBack = function () {
+    if (position > 0) {
+      position--;
+      content.innerHTML = `
+        <iframe src="${history[position]}"
+          style="width:100%;height:650px;border:0;background:white">
+        </iframe>`;
+    }
+  };
+
+  window.novaForward = function () {
+    if (position < history.length - 1) {
+      position++;
+      content.innerHTML = `
+        <iframe src="${history[position]}"
+          style="width:100%;height:650px;border:0;background:white">
+        </iframe>`;
+    }
+  };
+
+  novaHome();
+})();
 
   const content = document.getElementById("nova-content");
   const search = document.getElementById("nova-search");
